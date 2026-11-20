@@ -18,6 +18,8 @@ jobs:
         run: |
           wget -q "${{ inputs.src_url }}" -O src.zip
           mkdir proj && unzip -q src.zip -d proj
+      - name: Debug keystore (the project signing config expects one at the project root)
+        run: keytool -genkeypair -v -keystore proj/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
