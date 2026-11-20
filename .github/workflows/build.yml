@@ -1,0 +1,31 @@
+name: Build Void App
+on:
+  workflow_dispatch:
+    inputs:
+      src_url:
+        description: "Source ZIP URL"
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Fetch source
+        run: |
+          wget -q "${{ inputs.src_url }}" -O src.zip
+          mkdir proj && unzip -q src.zip -d proj
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+      - name: Build
+        working-directory: proj
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: void-app-debug-apk
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
